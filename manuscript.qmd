@@ -1,0 +1,1287 @@
+---
+title: "The Purpose of a System Is What It Does: Grade Inflation Through High-Stakes Oral Examinations in Two National Cohorts of Romanian Psychology Graduates"
+shorttitle: "High-Stakes Oral Examinations in Higher Education"
+author:
+  - name: George Gunnesch-Luca
+    corresponding: true
+    orcid: 0000-0002-7563-8020
+    email: george.gunnesch-luca@unibuc.ro
+    affiliations:
+      - name: University of Bucharest
+        department: Psychology & Cognitive Science Department, Faculty of Psychology and Educational Sciences
+        address: 90th Panduri St.
+        city: Bucharest 5th
+        country: Romania
+        postal-code: 050663
+      - name: Friedrich-Alexander Universität Erlangen-Nürnberg
+        department: School of Business, Economics and Society, Friedrich-Alexander Universität Erlangen-Nürnberg
+draftfirst: ~
+numbered-lines: ~
+author-note:
+  status-changes: 
+    affiliation-change: ~
+    deceased: ~
+  disclosures:
+    study-registration: ~
+    data-sharing: ~
+    related-report: ~
+    conflict-of-interest: The author reports there are no competing interests to declare.
+    financial-support: ~
+    gratitude: I would like to thank Bruno Nicenboim for the methodological feedback and to Loredana Diaconu-Gherasim, Dragoș Iliescu, Klaus Moser and Daniela Valache for the insightful discussions and comments that improved this manuscript. I would also like to thank the psychology departments and programme coordinators who shared anonymized data.
+    authorship-agreements: ~
+abstract: "Oral examinations (viva voce) are widely used in higher education, although concerns persist regarding their reliability, their vulnerability to rater bias, and the extent to which they validly measure student achievement. With research largely focusing on the individual-level properties and consequences of oral examinations, less is known about their system-level implications. In Romania, the Bachelor's degree final examination combines a proctored written examination with a largely unstructured oral defence of the thesis, each weighted at 50%, a format mandatory nationwide from 2026 onward. Using two consecutive national cohorts of psychology graduates (N = 3,243; 13 universities per cohort) and Bayesian multilevel zero–one-inflated beta models, the paper compares the grades of the same candidates at both stages. The results show a large oral-stage uplift in both cohorts, with about half of all candidates receiving the highest possible grade at the oral stage, compared to only a few percent at the written stage. The uplift occurred at every university, while the percentage of perfect oral grades depended largely on the university and recurred across cohorts. In addition, the uplift was largest for candidates with lower written performance, and written and oral rankings agreed only modestly, so that the oral stage functioned as an equalizer rather than demonstrating discriminatory power. Implications for the validity, fairness, and comparability of Bachelor's degree grades are discussed."
+impact-statement: ~
+keywords: [oral examination, viva voce, assessment validity, Romania]
+bibliography: bibliography.bib
+mask: false
+format:
+  apaquarto-docx: default
+  apaquarto-html: default
+  apaquarto-typst: default
+  apaquarto-pdf:
+    documentmode: man
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| warning: false
+#| message: false
+
+# --- Load Required Packages -----------------------------------------------
+library(papaja)          # APA-style PDF generation
+library(brms)            # Bayesian modeling
+library(tidyverse)       # Data manipulation and visualization
+library(readr)           # Data import
+library(scales)          # Formatting scales for ggplot
+library(tidybayes)       # Tidy workflow for Bayesian models
+library(ggdist)          # Visualizing distributions and posteriors
+library(marginaleffects) # Marginal effects and predictions
+library(broom.mixed)     # Tidy summaries of mixed/Bayesian models
+library(tidyr)           # Data reshaping
+library(patchwork)       # Combine multiple ggplots
+library(modelsummary)    # Model summary stats for the Appendix
+library(effectsize)      # Cohen’s dav
+
+# --- Optional papaja Options ----------------------------------------------
+options(papaja.na_string = "") # Suppresses the NAs display in Table2
+options(marginaleffects_posterior_center = "mean") # Posterior means, broom.mixed::tidy() (default: median)
+
+# --- Data and Model Input -------------------------------------------------
+source(here::here("R", "load_data.R"))  # Loads the dataset
+source(here::here("R", "theme_nature.R"))   # figure themes
+
+# The model fitting does not occur here as it is time consuming.
+
+# Corrected specification i.e., coi = 1, phi ~ stage
+# One model per cohort, fitted with R/fit_zoib_v2.R
+m_2025 <- readRDS("models/m_zoib_v2_phistage_2025_d2.rds")
+m_2026 <- readRDS("models/m_zoib_v2_phistage_2026_d2.rds")
+```
+
+Across European higher education the Bachelor's degree serves a dual purpose: it certifies graduates for the labor market and signals academic achievement. Because admissions to higher-level academic programmes, or hiring decisions in organizations routinely involve evaluating applicants across institutions and countries, ensuring comparability and the psychometric properties of the evaluation formats used in the certification process are not merely desirable characteristics, as they are a matter of fairness and public trust.\
+
+Within this context, among the many formats used to assess student performance one of the more prominent is the oral examination. Often referred to as the *viva voce*, the oral examination is a traditional assessment method that typically involves a dialogue between examiner and student, used to evaluate the achievement of specific task and learning outcomes, or overall discipline-specific academic performance [@iannone2024]. Its widespread institutional use, including in high-stakes situations such as the defence of the Bachelor's thesis, is commonly justified by the method's flexibility i.e., allowing probing questions or clarifying ambiguities [@burke2014; @Boed2014], its associated higher levels of student acceptance [e.g., @Hazen2020] or the opportunities it gives for more individualized assessment and immediate feedback [@zamorano2017]. More recently, its argued resilience to AI generated content has also been referenced [e.g., @fenton2025].\
+
+However, oral examinations remain contested in terms of their psychometric quality. Concerns persist regarding their reliability, vulnerability to various forms of rater and contextual bias, and the extent to which they validly measure student achievement [see @davis2005; @Hazen2020]. These concerns are not unfounded as cross-domain meta-analytic evidence from work- and organizational psychology indicates poor validity [e.g., @sackett2022] and reliability estimates [e.g., @huffcutt2013] for methodologically equivalent performance assessment methods that rely on low structure and variable scoring procedures, with evaluations based on overall impressions [@schmidt1998].\
+
+While research has largely focused on the individual-level properties of oral examinations, far less is known about their system-level consequences. With recent work on the assessment of Bachelor's thesis highlighting the need for evidence on standards, calibration, and equity in bachelor’s degree final examination grading [e.g., @koris2022; @rinne2024], and with the weight shifting onto the oral defence [@fenton2025], as a response to the recent threat that large language models pose to the validity of the written thesis [@dawson2024], this paper contributes to the assessment literature and policy debates in several ways. Using two consecutive national, multi-university cohorts of psychology graduates (N = 1,537, 2025; N = 1,706, 2026; from 13 accredited university programmes in each year), it examines population-level consequences of using unstructured oral examinations in awarding the Bachelor’s degree in Romania, a Bologna signatory country.\
+
+It documents in both cohorts a system-wide upward shift in grades at the oral defence stage of the examination, alongside an unusually high concentration of perfect grades. This pattern inflates final evaluations and compresses distinctions among top students, with implications for fairness, student and teacher motivation, as well as for the comparability of international grades --hallmarks of what @messick1995 described as *consequential validity*, the social consequences of assessment [see @iliescu2021].
+
+To this end, it employs Bayesian multilevel zero- or one inflated beta ($zoib$) models, alongside distributional and rank-based analyses to quantify the documented upward shift, to report the probability of the highest grade (the perfect 10) and between-university effect heterogeneity, to compare the universities' grading patterns across the two cohorts and evaluate how stable the written-stage ranking is after the oral examination. This approach enables a population-level assessment that moves beyond individual-level psychometrics and motivates further policy recommendations.
+
+# The Oral Examination Format in Higher Education
+
+Defined as "... any assessment of student learning that is conducted, wholly or in part, by word of mouth" [@joughin2010, p. 1], oral examinations are ubiquitous in higher education, found at all levels, from undergraduate assessments of basic, conceptual knowledge to doctoral vivas that are part of periodic evaluations or represent the traditional final stage. Using Joughin's [-@joughin2010] taxonomy, depending on the function and the interaction style, oral examinations can be classified as classic interrogations (e.g., students quizzed by multiple examiners), applications (applied problem-solving in simulated scenarios) and finally presentations, where students deliver on a prepared topic such as the Bachelor's thesis, followed by questions and cross-examination on the topic at hand.\
+
+While there is widespread acknowledgement of its merits as an examination tool, such as enhanced student acceptance, authenticity and flexibility [@sato2019; @theobold2021], concerns regarding the psychometric qualities of the format have been systematically expressed, including claims of poor reliability and validity [see @stephenson2025], its lack of objectivity and its susceptibility to a wide range of evaluation biases [@epstein2007]. Although these concerns are widely reported, higher education literature often points to a significant gap in empirical evidence for these claimed disadvantages [@iannone2020], particularly when oral examinations are contrasted to other types of performance evaluations such proctored, written assessments. Therefore, in the absence of rigorous, internal psychometric data for the oral assessment formats within higher education literature, external evidence is required.\
+
+As such, the strongest cross-domain evidence supporting criticism of unstructured oral examinations comes from research on performance appraisals in work and organisational psychology. Meta-analytic estimates stemming from decades-long comparative work on various forms of evaluations and selection practices indicate that unstructured, interview-like assessments consistently underperform more structured methods, only approaching the predictive validity of broad personality measures [e.g., @sackett2023]. In fact, a traditional *viva* closely matches the definition and core features of unstructured interviews. With a lack of standardised formats, the variable questioning and scoring procedures across multiple candidates and with evaluations being based on overall impressions rather than a systematic assessment [@schmidt1998, p. 267], oral examinations and unstructured interviews share a core methodological overlap, making oral examinations --in measurement terms-- just a special case of an academic unstructured interview [@wiesner1988]. Given this methodological equivalency, they are also expected to share psychometric properties.\
+
+In their meta-analytic update and re-evaluation of the evidence base regarding the validity of assessment methods, i.e., how well the method’s ratings predict or capture actual performance outcomes, @sackett2022 report an estimate for unstructured interviews of $\rho$ = .19, (*SD* = .16) with a lower-bound 80% CI that includes zero (-.01), on par with predictive estimates of personality measures: overall Five Factor Model (FFM) - Conscientiousness $\rho$ = .19, (*SD* = .15) or contextualized FFM - Agreeableness $\rho$ = .19, (*SD* = .13) [@sackett2022; @sackett2023]. By contrast, the estimate for the structured form of oral assessments is more than twice as large ($\rho$ = .42), currently the highest operational validity of any assessment tool, even above cognitive or knowledge tests. Finally, in incremental predictive terms, evidence from @cortina2000 suggests that "...the contribution to prediction made by the interview scores depends almost entirely on the amount of structure in the interview" (p. 340).\
+
+Turning to the reliability of the method, i.e., the consistency among different raters or occasions of measurement, meta-analytic estimates by @conway1995 and @huffcutt2013 report relatively low average inter-rater reliabilities of .37 and .40, respectively, for the unstructured form. Contributing to the low reliability is the method's susceptibility to a wide range of biases, many of which are cross-referenced in higher education literature as well: rating candidates more favourably than warranted (leniency), various self-presentation tactics, such as appearance or impression management [@barrick2009] as well as halo and contrast effects [@dougherty1994; @florea2019]. Given these methodological concerns, it is perhaps unsurprising that recent debates in higher education increasingly emphasise the need to review how oral examinations are conducted [see UK-examiner survey evidence supporting reliability-raising reforms, @stephenson2025].
+
+# Context: Romanian Bachelor's Degree Examination Structure
+
+Across the majority of the Bologna signatory countries, public universities enjoy substantial autonomy in awarding the Bachelor's degree. While national governments set general rules, the design, administration, and grading systems are usually controlled by universities themselves through internal regulatory bodies and policies. Consequently, Europe displays substantial procedural within-country variation even for the same discipline. For example, in German Psychology Bachelor’s programmes, some universities require an oral defence (*Kolloquium*) of the thesis, whereas others do not, with the thesis graded by one (typically the main coordinator) or two examiners. There is no nationwide rule on thesis defences or grading at this level, as this is determined by each programme’s *Prüfungsordnung* (examination regulations). Not only do the design and administration exhibit within-country programme variation; the grading system does as well. For example, in France, some programmes integrate an internship report or small research project into the final grade, while others base the degree classification solely on accumulated coursework. Although European systems calculate the final Bachelor’s degree differently, the Bachelor’s thesis typically contributes no more than 5–15% to the final grade.\
+
+Romania’s centrally regulated model for Bachelor’s degree completion stands in stark contrast to these institutionally autonomous systems observed in Western Europe. In the case of the Bachelor's degree in Psychology (but not limited to) all accredited universities conduct the final examination under a single national framework issued by the Ministry of Education, which standardizes the format, structure, and grading rules. Under this highly centralised framework, the examination typically comprises two stages that, although already standard practice across all universities in 2025, became formally required from the 2025–2026 academic year onward.\
+
+For psychology programmes, the first stage is a proctored, time-limited assessment of curricular content, commonly administered using multiple-choice items and typically lasting 60–120 minutes, that samples material from coursework completed in prior years, with some institutional variation. Upon successful completion, the second stage is an oral defence of the Bachelor’s thesis before an examination committee. The committee’s composition remains fixed for the entirety of the examination period; it convenes at the start of the day and conducts an oral examination of the student’s year-long thesis project in the form of a free, unstandardised discussion that follows a short presentation by the student. No statutory minimum or maximum duration is prescribed, so the length of the oral examination varies across candidates and sessions and may decrease toward the end of the day due to time constraints, especially in universities with a high number of candidates, with proceedings continuing until all scheduled candidates have been examined. Notably, oral examination results cannot be contested. The final examination grade, which constitutes the official Bachelor’s degree classification recorded on the diploma, is then calculated as the arithmetic mean of grades from both stages. Grades are awarded on a 1–10 scale (with higher scores indicating better performance), with 5 as the minimum passing threshold for each stage and 6 as the minimum required overall examination mean.\
+
+As a result, the Romanian system is unusual in Europe. Whereas in most countries the Bachelor’s thesis contributes only in proportion to its credit weight (often no more than 5–15% of the final grade), the Romanian Bachelor’s examination assigns through a *de-facto* national standard a substantial 50% weighting to the oral defence component, conducted through a largely unstructured oral examination format applied across all accredited universities. This uniform use in a high-stakes context of an unstructured oral defence offers a unique natural setting in which to examine the system-level consequences of this assessment method.\
+
+# Research questions
+
+If the oral defence stage can be considered to be just a special case of an academic unstructured interview, its effects should be observable at the level of national grade data, irrespective of what exactly it measures.\
+
+First, because ratings made for administrative purposes and in high-stakes contexts tend to be more lenient than ratings made for feedback purposes [@jawahar1997], this leniency should be observed as an upward shift in grades as students move from the proctored stage to the oral stage and as an accumulation of grades at or near the top end of the scale, also leading to a compression of the differences between candidates ($RQ1$).\
+
+Second, even if there is a centrally mandated framework for the bachelor assessment format, this does not imply standardization on the local, faculty or examiner level. In fact, there is evidence that even explicitly shared assessment criteria are insufficient to ensure their shared interpretation, as the standards used for evaluation are generated and shaped by local factors [@bloxham2016]. As examination committees are formed within each university, the size of the oral-stage uplift should depend on the university at which a student is examined, as a function of a local grading culture ($RQ2a$).\
+
+Third, if such differences reflect local grading culture and standards rather than the composition of a particular cohort, they should behave like a cultural trait of the university. For example, using German national examination statistics, @mullerbenedict2011 showed that grade differences between universities in the same subject, including psychology, remained stable over a twelve-year period. In the case at hand, two consecutive cohorts allow a first test of whether the uplift and its variation between universities recur ($RQ1$, $RQ2b$).\
+
+Finally, the expected low inter-rater reliability of the unstructured format [@conway1995; @huffcutt2013] limits, by attenuation, its agreement with any other measure, including the written examination grade. As the oral stage has a 50% weight in the final grade, such weak between-measures agreement can change how candidates are ranked relative to the written examination ($RQ3$).\
+
+$RQ1$. To what extent, and in what pattern, does the oral examination stage increase students’ expected grades compared to the written stage, and does this effect recur?\
+$RQ2a$. Are the uplift and the share of perfect grades university-specific, and how much do they vary between universities?\
+$RQ2b$. Are these differences stable across the two cohorts, i.e., do they behave like a trait of the university rather than of a particular cohort?\
+$RQ3$. To what degree does the oral examination stage alter candidate rankings across the written-examination performance distribution?\
+
+# Methods
+
+## Participants and Data
+
+In Romania, proctored written and oral examination results, as well as final grades, are typically posted on university websites within several days of the examinations and are linked by an anonymous matriculation number. Records were compiled from these public postings and then were further anonymized by removing any remaining identifying information. For universities that did not publish grades online or had removed them by the time of data collection, psychology departments were contacted, and several provided de-identified records.\
+The final sample reflects the 2025 and 2026 Romanian psychology Bachelor’s degree cohorts and comprises the records of `r format(sum(!is.na(df_wide$Nota1) & !is.na(df_wide$Nota2)), big.mark = ",")` and `r format(nrow(df_wide_2026), big.mark = ",")` students with grades at both examination stages, collected from 13 universities in each year (12 in both years) of the available 19 that offer undergraduate psychology degrees. Decomposed into public and private entities, the sample includes nine public and four private institutions in 2025, and eight public and five private institutions in 2026. To protect higher-level anonymity, university names are not disclosed.
+
+## Declarations
+
+Under the EU data protection framework, such completely anonymised datasets are not considered personal data and fall outside data privacy rules. As such, no direct contact with students occurred and no identifiable data were processed, thus individual informed consent was not required.\
+
+## Measures
+
+### Proctored examination grades
+
+The dataset includes grades from the proctored written examination (“written exam”). Administered under supervision and typically composed of multiple-choice or short-answer items, this assessment form is expected show higher reliability and stronger psychometric properties than the oral format. Accordingly, written examination grades served as the baseline against which oral examination-grades were compared.
+
+### Oral examination grades
+
+The Bachelor’s thesis defence was classified as a *viva* (oral) examination [@joughin2010, p. 1]. Conducted as a dialogue between the candidate and an examination committee, the format lacked strong standardised structure: no fixed question set, analytic rubric, double-marking, or calibration procedures were mandated. While some universities employ local guidance documents, these frameworks are neither uniform nor applied systematically. The questioning phase therefore varied across candidates and sessions. For this reason, the oral examination is conceptualised as an unstructured interview within an academic assessment context.
+
+## Data analysis
+
+The Romanian grading system is a continuous, bounded 1-10 rating scale. As such, ordinary least squares (OLS) regressions will fail to provide accurate estimates, as the Gaussian likelihood is a poor approximation of underlying distribution: it allows for out-of-range values, can severely underestimate grades at the scale endpoints (e.g., the perfect 10), and ignores the skew of the data that is typical in evaluation processes [@jawahar1997]. @fig-figure2 shows the distributional properties of the data. The values are continuous, with heavy inflation at the top-end (perfect 10). To address this issue, I analysed the data using modern Bayesian zero-or-one-inflated beta ($zoib$) hierarchical models [@verkuilen2012; @liu2016; @deHoop2023]. This mixture model approach accommodates boundary values by combining a beta distribution for values strictly inside $(0,1)$ with explicit point masses at the boundaries $0$ and $1$. A logistic submodel estimates the probability that an observation lies at a boundary rather than in the interior ($zoi$) and, conditional on a boundary, a second logistic submodel specifies the probability that the endpoint is $1$ rather than $0$ ($coi$). Because no grade can fall at the lower boundary and every boundary value is a perfect 10, the $coi$ submodel was fixed at 1. Interior values are then modelled via beta regression with mean $\mu$ and precision $\phi$, with $\phi$ allowed to differ between examination stages [@vuorre2019].\
+
+While computationally more expensive, the Bayesian implementation of the ZOIB was preferred over a maximum-likelihood approach because it exhibits less bias, converges more reliably, and displays better probability coverage in cases of inflation at either $0$ or $1$ when the data is hierarchical [see @liu2016]. Since link-scale coefficients are not directly interpretable, I report marginal effects on the original grading scale ($1$ - $10$) for the written-oral examination difference in the mixture expectation of the grade, the probability of a perfect $10$ and the mean among non-ceiling cases, each as the posterior mean with a 95% equal-tailed credible interval.\
+
+All analyses were conducted with @R-base and RStudio (version 2026.11.0). The models were fit separately to the 2025 and 2026 cohorts and analyzed using *Stan* for Markov Chain Monte Carlo (MCMC) probability sampling (*CmdStan* version 2.40.0, through *cmdstanr* [version 0.9.0, @stan]), with *brms* as an interface [version 2.23.0, @brms]. In order to answer the research questions, grades were rescaled to (0,1\] and fitted with a multilevel $zoib$ model, accounting for within-student variation `(1 | student)` and allowing random slopes for each university programme `(1 + stage | university)`, using default $brms$ priors.
+
+The stability of university-level grading across cohorts (@fig-figure3) was calculated from the observed per-university values and their standard errors, using Bayesian robust correlations [bivariate Student-*t* likelihood with measurement error, see @kurz2019], reported as posterior medians with 95% equal-tailed credible intervals. The anonymised data and the full Quarto analysis file will be made available in a public GitHub repository.
+
+# Results
+
+```{r}
+#| label: tab-table1
+#| echo: false
+#| results: asis
+#| warning: false
+#| message: false
+
+# Stack both cohorts, with a cohort marker,
+# so the same summaries are computed for 2025 and 2026.
+df_wide_both <- rbind(df_wide      %>% mutate(cohort = "2025"),
+                      df_wide_2026 %>% mutate(cohort = "2026"))
+
+table1 <- df_wide_both %>%
+
+  # Create a unique student identifier prior to reshaping,
+  # so we can count distinct students per university later.
+  mutate(student_id = row_number()) %>%
+
+  # Reshape from wide (grade1 and grade2) to long: 'stage' (source) and 'grade' (value).
+  pivot_longer(
+    c(Nota1, Nota2),
+    names_to  = "stage",
+    values_to = "grade"
+  ) %>%
+
+  # Recode stage labels to compact markers:
+  # W = Written (Nota1), O = Oral (Nota2).
+  mutate(stage = recode(stage,
+                        Nota1 = "W",
+                        Nota2 = "O")) %>%
+
+  # Prepare to compute N = number of distinct students within each university and cohort.
+  group_by(cohort, univ) %>%
+
+  # N is repeated on each row of the corresponding university group.
+  mutate(N = n_distinct(student_id)) %>%
+  ungroup() %>%
+
+  # Summaries by cohort, university, examination stage, and N.
+  group_by(cohort, univ, stage, N) %>%
+
+  summarise(
+    # Mean grade.
+    Mean = mean(grade, na.rm = TRUE),
+    # Median grade.
+    Median = median(grade, na.rm = TRUE),
+    # Standard deviation of grades.
+    SD   = sd(grade, na.rm = TRUE),
+    # Percentage of perfect 10s (×100),
+    # with a small tolerance to avoid floating-point issues.
+    `%10`= 100 * mean(grade >= (10 - 1e-8), na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+
+  # Reshape back to wide so each stage (W/O) gets its own set of columns
+  # for Mean, SD, and %10 (e.g., Mean_W, SD_W, %10_W, Mean_O, ...).
+  pivot_wider(
+    names_from  = stage,
+    values_from = c(Mean, Median, SD, `%10`),
+    names_glue  = "{.value}_{stage}"
+  ) %>%
+
+  # Cosmetic formatting:
+  # Round means and SDs to two decimals.
+  # Format percentages as strings with one decimal place and a % sign.
+  mutate(
+    across(c(Mean_W, Median_W, Mean_O, Median_O, SD_W, SD_O), ~ round(.x, 2)),
+    `%10_W` = sprintf("%.1f%%", `%10_W`),
+    `%10_O` = sprintf("%.1f%%", `%10_O`)
+  ) %>%
+
+  # Final column order for readability.
+  select(cohort, univ, N,
+         Mean_W, SD_W, Median_W, `%10_W`,
+         Mean_O, SD_O, Median_O, `%10_O`) %>%
+
+  # Order universities within each cohort by the oral-exam mean grade (descending).
+  arrange(cohort, desc(Mean_O))
+
+# Calculate the totals for each cohort
+
+table1s <- df_wide_both %>%
+
+  # Create a unique student identifier prior to reshaping,
+  # so we can count distinct students per university later.
+  mutate(student_id = row_number()) %>%
+
+  # Reshape from wide (Nota1, Nota2) to long: 'stage' (source) and 'grade' (value).
+  pivot_longer(
+    c(Nota1, Nota2),
+    names_to  = "stage",
+    values_to = "grade"
+  ) %>%
+
+  # Recode stage labels to compact markers:
+  # W = Written (Nota1), O = Oral (Nota2).
+  mutate(stage = recode(stage,
+                        Nota1 = "W",
+                        Nota2 = "O")) %>%
+  group_by(cohort, stage) %>%
+  summarise(
+    # Total students
+    N = n_distinct(student_id),
+    # Mean grade (ignoring missing values).
+    Mean = mean(grade, na.rm = TRUE),
+    # Median grade (ignoring missing values)
+    Median = median(grade, na.rm = TRUE),
+    # Standard deviation of grades.
+    SD   = sd(grade, na.rm = TRUE),
+    # Percentage of perfect 10s (×100),
+    # with a tiny tolerance (1e-8) to avoid floating-point issues.
+    `%10`= 100 * mean(grade >= (10 - 1e-8), na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+
+  mutate(univ = "Total") %>%
+
+  # Reshape back to wide so each stage (W/O) gets its own set of columns
+  # for Mean, SD, and %10 (e.g., Mean_W, SD_W, %10_W, Mean_O, ...).
+  pivot_wider(
+    names_from  = stage,
+    values_from = c(Mean, Median, SD, `%10`),
+    names_glue  = "{.value}_{stage}"
+  ) %>%
+
+  # Cosmetic formatting:
+  # - Round means and SDs to two decimals.
+  # - Format percentages as strings with one decimal place and a % sign.
+  mutate(
+    across(c(Mean_W, Median_W, Mean_O, Median_O, SD_W, SD_O), ~ round(.x, 2)),
+    `%10_W` = sprintf("%.1f%%", `%10_W`),
+    `%10_O` = sprintf("%.1f%%", `%10_O`)
+  ) %>%
+  # Final column order for readability.
+  select(cohort, univ, N,
+         Mean_W, SD_W, Median_W, `%10_W`,
+         Mean_O, SD_O, Median_O, `%10_O`)
+
+# The totals go after the universities, so each cohort ends with its Total row.
+table1 <- rbind(table1, table1s)
+
+# Full tables, one per cohort, are printed in the Appendix.
+table1_2025 <- table1 %>% filter(cohort == "2025") %>% select(-cohort)
+table1_2026 <- table1 %>% filter(cohort == "2026") %>% select(-cohort)
+
+# Main table: the two cohorts side by side, one row per university.
+# Only the means and the oral %10 are kept here.
+table1_main <- table1 %>%
+
+  select(cohort, univ, N, Mean_W, Mean_O, `%10_O`) %>%
+
+  # Reshape to wide so each cohort gets its own set of columns
+  # (e.g., N_2025, Mean_W_2025, ..., N_2026, ...).
+  pivot_wider(
+    names_from  = cohort,
+    values_from = c(N, Mean_W, Mean_O, `%10_O`),
+    names_glue  = "{.value}_{cohort}"
+  ) %>%
+
+  # Final column order for readability.
+  select(univ,
+         N_2025, Mean_W_2025, Mean_O_2025, `%10_O_2025`,
+         N_2026, Mean_W_2026, Mean_O_2026, `%10_O_2026`) %>%
+
+  # Order universities by the 2025 oral-exam mean grade (descending).
+  # U14 (2026 only) has no 2025 mean and goes last; Total stays at the bottom.
+  arrange(univ == "Total", desc(Mean_O_2025))
+
+# Column names: the 2025/2026 spanners render only in PDF, so Word and HTML
+# get the year in the column names instead
+table1_main_names <- if (knitr::is_latex_output()) {
+  c("University",
+    "N", "Written M", "Oral M", "Oral %10",
+    "N", "Written M", "Oral M", "Oral %10")
+} else {
+  c("University",
+    "N 2025", "Written M 2025", "Oral M 2025", "Oral %10 2025",
+    "N 2026", "Written M 2026", "Oral M 2026", "Oral %10 2026")
+}
+
+# Render table:
+apa_table(
+  setNames(table1_main, table1_main_names),
+  caption = "Mean grades by university, examination stage and cohort",
+  note    = "Grades are on the original 1–10 scale. N = number of candidates per university. M = mean; Oral %10 = percentage of perfect 10s at the oral examination. Universities keep the same code in both cohorts; U4 took part in 2025 only and U14 in 2026 only. Universities are sorted in a descending manner based on mean grades for the 2025 oral examination. Standard deviations, medians and the percentage of perfect 10s at the written examination are reported in the Appendix.",
+  col_spanners = list(`2025` = c(2,5), `2026` = c(6,9)),
+  midrules = nrow(table1_main) - 1,  # Optional: add horizontal line above Total
+  digits = c(0, 0, 2, 2, 0, 0, 2, 2, 0), # N without decimals
+  align = c("l", "c", "c", "c", "c", "c", "c", "c", "c")
+)
+
+# Cohen dz for paired samples for in-text reporting
+
+cdav <- repeated_measures_d(df_wide[["Nota2"]], df_wide[["Nota1"]],
+                           method = "av",
+                           adjust = T)
+
+# Same for the 2026 cohort
+cdav_2026 <- repeated_measures_d(df_wide_2026[["Nota2"]], df_wide_2026[["Nota1"]],
+                                 method = "av",
+                                 adjust = T)
+
+```
+
+```{r}
+#| label: tab-table2
+#| echo: false
+#| results: asis
+#| warning: false
+#| message: false
+
+# Table 2: response-scale quantities for both cohorts, side by side, with the
+# change from 2025 to 2026 grades
+
+# All quantities are averaged over the observed students and universities:
+# the model's expectation for every observed grade (all random effects),
+# averaged within each stage. Setting the random effects to zero
+# (re_formula = NA) would describe a student and a university at the
+# logit-scale average, which, with large random-effect SDs in zoi, is not the
+# average of the system.
+
+# --- Posterior draws of the averaged quantities, one model at a time ------
+
+averaged_draws <- function(model) {
+
+  # Draws for every observed grade (rows = posterior draws, columns = grades)
+  epred <- fitted(model, re_formula = NULL, summary = FALSE)               # expected grade
+  zoi   <- fitted(model, re_formula = NULL, summary = FALSE, dpar = "zoi") # Pr(10), as coi = 1
+  mu    <- fitted(model, re_formula = NULL, summary = FALSE, dpar = "mu")  # beta part (below 10)
+
+  written <- model$data$stage == 0
+  oral    <- model$data$stage == 1
+
+  # Mean of grades below 10: the beta part, weighted by Pr(not 10)
+  below10 <- function(rows) {
+    rowSums((1 - zoi[, rows]) * mu[, rows]) / rowSums(1 - zoi[, rows])
+  }
+
+  tibble(
+    grade_written   = 10  * rowMeans(epred[, written]),
+    grade_oral      = 10  * rowMeans(epred[, oral]),
+    p10_written     = 100 * rowMeans(zoi[, written]),
+    p10_oral        = 100 * rowMeans(zoi[, oral]),
+    below10_written = 10  * below10(written),
+    below10_oral    = 10  * below10(oral)
+  ) %>%
+    mutate(
+      grade_uplift   = grade_oral - grade_written,
+      p10_change     = p10_oral - p10_written,
+      below10_uplift = below10_oral - below10_written
+    )
+}
+
+draws_2025 <- averaged_draws(m_2025)
+draws_2026 <- averaged_draws(m_2026)
+
+# Change from 2025 to 2026: the two models are fitted to separate data, so
+# their draws are independent and can be subtracted draw by draw.
+draws_change <- draws_2026 - draws_2025
+
+# --- Posterior means and 95% CrIs -----------------------------------------
+
+summarise_cohort <- function(draws, cohort) {
+  draws %>%
+    pivot_longer(everything(), names_to = "quantity", values_to = "value") %>%
+    group_by(quantity) %>%
+    summarise(
+      estimate = mean(value),
+      lower    = quantile(value, .025, names = FALSE),
+      upper    = quantile(value, .975, names = FALSE),
+      .groups  = "drop"
+    ) %>%
+    mutate(cohort = cohort)
+}
+
+table2_long <- bind_rows(
+  summarise_cohort(draws_2025,   "2025"),
+  summarise_cohort(draws_2026,   "2026"),
+  summarise_cohort(draws_change, "Change")
+)
+
+# --- Build the table: one row per quantity, one column per cohort ---------
+
+# Row order and labels
+table2_rows <- c(
+  grade_written   = "Written",
+  grade_oral      = "Oral",
+  grade_uplift    = "Uplift (oral − written)",
+  p10_written     = "Written",
+  p10_oral        = "Oral",
+  p10_change      = "Uplift (oral − written)",
+  below10_written = "Written",
+  below10_oral    = "Oral",
+  below10_uplift  = "Uplift (oral − written)"
+)
+
+table2 <- table2_long %>%
+  # Estimate [95% CrI] in one cell; grades with two decimals, Pr(10) with one;
+  # true minus sign instead of a hyphen (APA)
+  mutate(
+    cell = if_else(
+      str_starts(quantity, "p10"),
+      sprintf("%.1f [%.1f, %.1f]", estimate, lower, upper),
+      sprintf("%.2f [%.2f, %.2f]", estimate, lower, upper)
+    ),
+    cell = gsub("-", "−", cell, fixed = TRUE)
+  ) %>%
+  select(quantity, cohort, cell) %>%
+  pivot_wider(names_from = cohort, values_from = cell) %>%
+  mutate(quantity = factor(quantity, levels = names(table2_rows))) %>%
+  arrange(quantity) %>%
+  mutate(quantity = table2_rows[as.character(quantity)])
+
+# --- Convergence, for the note: all parameters of both models -------------
+
+max_rhat <- max(rhat(m_2025), rhat(m_2026), na.rm = TRUE)
+
+n_divergent <- sum(
+  subset(nuts_params(m_2025), Parameter == "divergent__")$Value,
+  subset(nuts_params(m_2026), Parameter == "divergent__")$Value
+)
+
+# --- Render APA-style table -----------------------------------------------
+
+apa_table(
+  setNames(table2, c(" ", "2025", "2026", "Change (2026 − 2025)")),
+  stub_indents = list(
+    "Expected grade (1–10)"          = 1:3,
+    "Pr(10) (percent)"               = 4:6,  # "%" would start a LaTeX comment
+    "Mean of grades below 10 (1–10)" = 7:9
+  ),
+  caption = "Posterior Estimates of Grades at the Written and Oral Stages, 2025 and 2026 Cohorts (zoib Models)",
+  note    = sprintf(
+    "Posterior means with 95%% CrI. Models fitted separately to each cohort (coi fixed at 1, precision varying by stage), students with both grades (2025: N = %s; 2026: N = %s). All quantities are averaged over the observed students and universities of each cohort. Change = 2026 - 2025, from the posterior draws of the two models. Pr(10) = probability of a perfect 10; differences are in %% points. Model coefficients are reported in Table A3.",
+    format(n_distinct(m_2025$data$student_id), big.mark = ","),
+    format(n_distinct(m_2026$data$student_id), big.mark = ",")
+  ),
+  align = c("l", "c", "c", "c")
+)
+
+# --- For in-text reporting ------------------------------------------------
+
+# Estimate and 95% CrI of one quantity, for "2025", "2026" or "Change"
+value_of <- function(q, which_cohort) {
+  table2_long %>%
+    filter(quantity == q, cohort == which_cohort) %>%
+    select(estimate, lower, upper) %>%
+    unlist()
+}
+
+# 2025 cohort
+uplift_2025          <- value_of("grade_uplift",    "2025")
+grade_written_2025   <- value_of("grade_written",   "2025")
+grade_oral_2025      <- value_of("grade_oral",      "2025")
+p10_written_2025     <- value_of("p10_written",     "2025")
+p10_oral_2025        <- value_of("p10_oral",        "2025")
+below10_written_2025 <- value_of("below10_written", "2025")
+below10_oral_2025    <- value_of("below10_oral",    "2025")
+
+# 2026 cohort
+uplift_2026          <- value_of("grade_uplift",    "2026")
+grade_written_2026   <- value_of("grade_written",   "2026")
+grade_oral_2026      <- value_of("grade_oral",      "2026")
+p10_written_2026     <- value_of("p10_written",     "2026")
+p10_oral_2026        <- value_of("p10_oral",        "2026")
+below10_written_2026 <- value_of("below10_written", "2026")
+below10_oral_2026    <- value_of("below10_oral",    "2026")
+
+# Change in the uplift, 2026 minus 2025
+uplift_change        <- value_of("grade_uplift",    "Change")
+```
+
+```{r}
+#| label: fig-figure1
+#| warning: false
+#| fig-width: !expr mm_to_in(124)
+#| fig-height: !expr mm_to_in(90)
+#| out-width: 100%
+#| fig-cap: Grades at the written and oral examination stages by university, 2025 and 2026 cohorts.
+#| apa-note: Grades are on the original 1–10 scale. For each university, the open circle represents the mean written grade and the filled circle the mean oral grade. Bands represent the interquartile range (25th to 75th percentile) of each examination stage. A missing band for the oral examination indicates that at least the upper three quarters of students received a 10. U4 took part in 2025 only and U14 in 2026 only.
+
+# df_wide_both (both cohorts stacked) is created in the tab-table1 chunk.
+# Size: drawn at 124 x 90 mm and printed at the full text width (out-width),
+# so text and points print about a third larger than the 7 pt Nature size,
+# for readability in the manuscript. For the journal: fig-width 165 or 183 mm.
+
+# University order as in Table 1: by the 2025 oral-exam mean grade (descending),
+# U14 (2026 only) last. Factor levels run from the bottom of the y-axis up.
+univ_order <- df_wide_both %>%
+  group_by(univ) %>%
+  summarise(oral_2025 = mean(Nota2[cohort == "2025"], na.rm = TRUE)) %>%
+  arrange(!is.nan(oral_2025), oral_2025) %>%
+  pull(univ)
+
+fig1_data <- df_wide_both %>%
+
+  rename(
+    Written = Nota1,
+    Oral    = Nota2
+  ) %>%
+
+  pivot_longer(
+    cols      = c("Written", "Oral"),
+    names_to  = "Stage",
+    values_to = "Grade"
+  ) %>%
+
+  # Mean and interquartile range by cohort, university and stage
+  group_by(cohort, univ, Stage) %>%
+  summarise(Mean = mean(Grade, na.rm = TRUE),
+            Q1   = quantile(Grade, 0.25, na.rm = TRUE),
+            Q3   = quantile(Grade, 0.75, na.rm = TRUE),
+            .groups = "drop") %>%
+
+  # Universities missing in one cohort keep an empty row,
+  # so both panels have the same rows
+  complete(cohort, univ, Stage) %>%
+
+  mutate(
+    Stage = factor(Stage, levels = c("Written", "Oral")),
+    univ  = factor(univ, levels = univ_order)
+  )
+
+# --- Drawing only from here on: no new quantities -------------------------
+
+# Rows of a university that is missing in a cohort, with a grey note
+fig1_missing <- fig1_data |>
+  group_by(cohort, univ) |>
+  filter(all(is.na(Mean))) |>
+  summarise(.groups = "drop") |>
+  mutate(label = if_else(cohort == "2025", "2026 only", "2025 only"))
+
+# Panel letters: bold a/b, then the cohort
+fig1_labels <- as_labeller(
+  c(`2025` = "bold(a)~~'2025'", `2026` = "bold(b)~~'2026'"),
+  default = label_parsed
+)
+
+fig1 <- ggplot(fig1_data, aes(y = univ)) +
+
+  # Interquartile range of each stage, behind the points: written, then oral
+  geom_linerange(data = \(d) filter(d, Stage == "Written"),
+                 aes(xmin = Q1, xmax = Q3),
+                 colour = nature_col[["grey_pale"]], linewidth = 3.5, na.rm = TRUE) +
+  geom_linerange(data = \(d) filter(d, Stage == "Oral"),
+                 aes(xmin = Q1, xmax = Q3),
+                 colour = nature_col[["accent_pale"]], alpha = 0.9,
+                 linewidth = 3.5, na.rm = TRUE) +
+
+  # Thin line from the written to the oral mean
+  geom_line(aes(x = Mean, group = univ),
+            colour = nature_col[["grey"]], linewidth = 0.25, na.rm = TRUE) +
+
+  # Open circles for the written mean, filled blue circles for the oral mean
+  geom_point(aes(x = Mean, shape = Stage, fill = Stage, colour = Stage),
+             size = 2, stroke = 0.35, na.rm = TRUE) +
+  scale_shape_manual(values  = c(Written = 21, Oral = 21)) +
+  scale_fill_manual(values   = c(Written = "white", Oral = nature_col[["accent"]])) +
+  scale_colour_manual(values = c(Written = nature_col[["ink"]], Oral = nature_col[["accent"]])) +
+
+  # Note on the empty row of a university missing in that cohort
+  geom_text(data = fig1_missing, aes(x = 5.1, y = univ, label = label),
+            hjust = 0, fontface = "italic", colour = nature_col[["grey"]],
+            size = 5.5 / .pt) +
+  facet_wrap(~ cohort, ncol = 2, axes = "all", labeller = fig1_labels) +
+
+  # Zoom only (coord, not scale limits), so no data are dropped; axis runs
+  # exactly 5-10 as in the mock, clip off so the points at 10 are not cut
+  coord_cartesian(xlim = c(5, 10), clip = "off",
+                  expand = c(top = TRUE, right = FALSE, bottom = TRUE, left = FALSE)) +
+  scale_x_continuous(breaks = 5:10) +
+  labs(x = "Grade", y = NULL) +
+  theme_nature() +
+  theme(
+    axis.line.y     = element_blank(),
+    axis.ticks.y    = element_blank(),
+    panel.spacing.x = unit(6, "mm"),
+    # Key above the panels, right-aligned
+    legend.position      = "top",
+    legend.justification = "right",
+    legend.margin        = margin(0, 0, 0, 0),
+    legend.box.spacing   = unit(0, "mm")
+  )
+
+fig1
+```
+
+```{r}
+#| label: fig-figure2
+#| warning: false
+#| message: false
+#| fig-width: !expr mm_to_in(124)
+#| fig-height: !expr mm_to_in(70)
+#| out-width: 100%
+#| fig-cap: Distribution of grades for the written and oral stages of the examination, 2025 and 2026 cohorts.
+#| apa-note: Each percentage bar is a bin of 0.1 grade points. Oral grades are above the x axis and written grades below it. In both cohorts, the grade distribution for the oral examination is heavily right-shifted, with the highest percentage at 10, consistent with top-end inflation.
+
+fig2_data <- df_wide_both %>%
+
+  # Reshape data to long format: one row per student and stage
+  pivot_longer(
+    cols      = c(Nota1, Nota2),
+    names_to  = "Stage",
+    values_to = "Grade"
+  ) %>%
+
+  # Students without an oral grade drop out of the oral bars only
+  filter(!is.na(Grade)) %>%
+  # Relabel stages for clarity
+  mutate(
+    Stage = fct_recode(Stage,
+                       "Written" = "Nota1",
+                       "Oral"    = "Nota2")
+  ) %>%
+
+  # Bins of 0.1 grade points; the perfect 10 gets own bar
+  mutate(
+    Bin = if_else(Grade >= 10 - 1e-8,
+                  10.05,
+                  floor(Grade / 0.1 + 1e-8) * 0.1 + 0.05)
+  ) %>%
+
+  # Percentage of students in each bin, within cohort and stage
+  count(cohort, Stage, Bin) %>%
+
+  # Empty bins get a zero, so every bar has the same width
+  complete(cohort, Stage, Bin, fill = list(n = 0)) %>%
+  group_by(cohort, Stage) %>%
+  mutate(Percent = 100 * n / sum(n)) %>%
+  ungroup() %>%
+
+  # Label only the oral perfect 10s
+  mutate(Label = if_else(Bin == 10.05 & Stage == "Oral",
+                         sprintf("%.1f%%", Percent),
+                         ""))
+
+# --- Drawing only from here on: no new quantities -------------------------
+
+# Panel letters: bold a/b, then the cohort
+fig2_labels <- as_labeller(
+  c(`2025` = "bold(a)~~'2025'", `2026` = "bold(b)~~'2026'"),
+  default = label_parsed
+)
+
+# Direct stage labels, in both panels: "Oral" just above the axis line,
+# mirroring "Written" just below it
+fig2_stage_labels <- tibble(
+  cohort = c("2025", "2025", "2026", "2026"),
+  Stage  = c("Oral", "Written", "Oral", "Written"),
+  x      = 2.6,
+  y      = c(5, -5, 5, -5)
+)
+
+fig2 <- ggplot(fig2_data, aes(x = Bin)) +
+
+  # Oral bars above the axis, written bars below it (drawn as negative
+  # heights only; the axis labels show the absolute percentages)
+  geom_col(data = \(d) filter(d, Stage == "Oral"), aes(y = Percent),
+           width = 0.09, fill = nature_col[["accent"]]) +
+  geom_col(data = \(d) filter(d, Stage == "Written"), aes(y = -Percent),
+           width = 0.09, fill = nature_col[["grey_dark"]]) +
+  geom_hline(yintercept = 0, linewidth = 0.25, colour = nature_col[["ink"]]) +
+
+  # Percentage of oral perfect 10s, above the bar
+  geom_text(data = \(d) filter(d, Label != ""),
+            aes(x = 10.1, y = Percent + 1, label = Label),
+            hjust = 1, vjust = 0, size = 6 / .pt) +
+
+  # Stage names next to the bars
+  geom_text(data = fig2_stage_labels,
+            aes(x = x, y = y, label = Stage, colour = Stage),
+            hjust = 0, size = 6.5 / .pt) +
+  scale_colour_manual(values = c(Oral    = nature_col[["accent"]],
+                                 Written = nature_col[["grey_dark"]])) +
+  facet_wrap(~ cohort, ncol = 2, axes = "all_y", labeller = fig2_labels) +
+
+  # Zoom only (coord, not scale limits), so no data are dropped:
+  # x from 2.5 (lowest bar, 2.7-2.8) to 10.1 (right edge of the 10 bar);
+  # y on the same scale above and below the axis
+  coord_cartesian(xlim = c(2.5, 10.1), ylim = c(-10, 60),
+                  expand = FALSE, clip = "off") +
+  scale_x_continuous(breaks = 3:10) +
+
+  # Ticks every 10%; below the axis the labels show the written
+  # percentages as positive numbers (the bars are drawn as negative heights)
+  scale_y_continuous(breaks = seq(-10, 60, by = 10), labels = abs) +
+  labs(x = "Grade", y = "Students (%)") +
+  theme_nature() +
+  theme(panel.spacing.x = unit(6, "mm"))
+
+fig2
+```
+
+```{r}
+#| label: fig-figure3
+#| warning: false
+#| message: false
+#| fig-width: !expr mm_to_in(124)
+#| fig-height: !expr mm_to_in(66)
+#| out-width: 100%
+#| fig-cap: Stability of university-level oral grading between the 2025 and 2026 cohorts.
+#| apa-note: "Bayesian robust correlations and CrIs. Universities present in both cohorts, with ±1 SE bars, with 50% and 95% ellipses. Panel a) share of perfect 10s at the oral stage (%), 2025 vs 2026. Panel b) mean oral - written grade points gap per university, 2025 vs. 2026. "
+
+# Figure 3: stability of university-level grading between the two cohorts.
+# Panel a) share of perfect 10s at the oral; panel b) oral − written gap.
+# The correlation models are fitted in R/fig_stability_bayes.R
+
+# --- Values and standard errors per university and cohort -----------------
+
+stability <- df_wide_both %>%
+
+  # Students with both grades
+  filter(!is.na(Nota1), !is.na(Nota2)) %>%
+  mutate(
+    uplift = Nota2 - Nota1,
+    ten    = as.numeric(Nota2 >= 10 - 1e-8)
+  ) %>%
+  group_by(univ, cohort) %>%
+  summarise(
+    n      = n(),
+
+    # Share of perfect 10s at the oral (%); SE from (k + 1) / (n + 2), so never 0
+    p10    = 100 * mean(ten),
+    p10_se = 100 * sqrt(((sum(ten) + 1) / (n + 2)) * (1 - (sum(ten) + 1) / (n + 2)) / n),
+
+    # Mean oral − written gap (grade points)
+    gap    = mean(uplift),
+    gap_se = sd(uplift) / sqrt(n),
+    .groups = "drop"
+  ) %>%
+  pivot_wider(names_from = cohort, values_from = c(n, p10, p10_se, gap, gap_se)) %>%
+
+  # The universities present in both years
+  filter(!is.na(gap_2025), !is.na(gap_2026))
+
+# --- Robust correlations: posterior median and 95% CrI --------------------
+
+robust_r <- function(target, file_suffix = "") {
+  readRDS(paste0("models/stability_r_", target, "_student_se", file_suffix, "_d2.rds")) %>%
+    as_draws_df() %>%
+    .$rescor__x2025__x2026 %>%
+    quantile(c(.5, .025, .975), names = FALSE)
+}
+
+r_p10  <- robust_r("p10")
+r_gap  <- robust_r("gap")
+
+# Correlation in APA style, without the leading zero (e.g. .79 [.36, .95])
+r_text <- function(r) {
+  apa_r <- function(x) sub("^(-?)0[.]", "\\1.", sprintf("%.2f", x))
+  sprintf("robust r = %s [%s, %s]", apa_r(r[1]), apa_r(r[2]), apa_r(r[3]))
+}
+
+# --- One panel per quantity -----------------------------------------------
+
+stability_panel <- function(x, x_se, y, y_se, r, labels, limits, breaks, xlab, ylab) {
+  ggplot(stability, aes(x = {{ x }}, y = {{ y }})) +
+
+    # Data ellipses (multivariate t, as the robust model), as hairlines
+    stat_ellipse(level = 0.50, type = "t", linewidth = 0.25, colour = "#c4c9ce") +
+    stat_ellipse(level = 0.95, type = "t", linewidth = 0.25, colour = "#dde1e4") +
+
+    # Same value in both cohorts
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed",
+                linewidth = 0.25, colour = "#8a9199") +
+
+    # ±1 SE in both directions
+    geom_errorbar(aes(ymin = {{ y }} - {{ y_se }}, ymax = {{ y }} + {{ y_se }}),
+                  width = 0, linewidth = 0.25, colour = "#b9bfc5") +
+    geom_errorbar(aes(xmin = {{ x }} - {{ x_se }}, xmax = {{ x }} + {{ x_se }}),
+                  width = 0, orientation = "y", linewidth = 0.25, colour = "#b9bfc5") +
+    geom_point(shape = 21, size = 2, stroke = 0.3,
+               fill = nature_col[["accent"]], colour = "white") +
+
+    # University codes at fixed positions (tables below)
+    geom_text(data = labels, aes(x = lx, y = ly, label = univ, hjust = hjust, vjust = vjust),
+              inherit.aes = FALSE, size = 5 / .pt, colour = "#555555") +
+    coord_equal(xlim = limits, ylim = limits) +
+    scale_x_continuous(breaks = breaks) +
+    scale_y_continuous(breaks = breaks) +
+
+    # Robust r above the panel, next to the panel letter (inside the panel
+    # it would collide with points or labels)
+    labs(x = xlab, y = ylab, title = r_text(r)) +
+    theme_nature() +
+    theme(plot.title = element_text(size = 6.5, hjust = 0, margin = margin(b = 1, unit = "mm")))
+}
+
+# University codes: one fixed position per university and panel, chosen by
+# hand beside its own point and clear of its error bars (automatic placement
+# put some codes nearer a neighbouring point). Positions are in data units
+# and fit these data only: re-check them if the data change (last re-checked
+# 2026-11-26 for the refitted data, full-time students only).
+code_pos <- function(...) {
+  tribble(~univ, ~lx, ~ly, ~hjust, ~vjust, ...)
+}
+
+labels_p10 <- code_pos(
+  "U1",  61,   25,   0,   1,
+  "U10", 63,   49.3, 0,   0.5,
+  "U11", 21.5, 38,   1,   0,
+  "U12", 21,   11,   0,   1,
+  "U13", 23,   26.9, 1,   0.5,
+  "U2",  55.7, 95.5, 0.5, 1,
+  "U3",  91.9, 97.5, 0.5, 0,
+  "U5",  12,   11,   1,   1,
+  "U6",  54.3, 37.5, 0.5, 0,
+  "U7",  38.5, 38.5, 1,   0,
+  "U8",  92.3, 82.4, 0,   0.5,
+  "U9",  37.4, 21,   0.5, 1
+)
+
+labels_gap <- code_pos(
+  "U1",  1.17, 1.44, 1,   0.5,
+  "U10", 1.47, 1.07, 0,   0.5,
+  "U11", 1.47, 1.84, 1,   1,
+  "U12", 1.99, 1.41, 0,   1,
+  "U13", 1.63, 1.42, 0.5, 1,
+  "U2",  2.47, 2.77, 1,   1,
+  "U3",  2.22, 1.62, 0,   0.5,
+  "U5",  1.12, 0.87, 0.5, 1,
+  "U6",  2.15, 2.07, 0,   0.5,
+  "U7",  0.85, 1.12, 1,   0,
+  "U8",  1.58, 2.18, 0.5, 0,
+  "U9",  2.01, 0.96, 0,   0.5
+)
+
+p_p10 <- stability_panel(
+  p10_2025, p10_se_2025, p10_2026, p10_se_2026, r_p10, labels_p10,
+  limits = c(0, 100),
+  breaks = seq(0, 100, by = 25),
+  xlab   = "% perfect 10s at the oral, 2025",
+  ylab   = "% perfect 10s at the oral, 2026"
+)
+
+p_gap <- stability_panel(
+  gap_2025, gap_se_2025, gap_2026, gap_se_2026, r_gap, labels_gap,
+  limits = c(0.5, 3),
+  breaks = seq(0.5, 3, by = 0.5),
+  xlab   = "Oral - written, 2025 (grade points)",
+  ylab   = "Oral - written, 2026 (grade points)"
+)
+
+# patchwork: share of 10s first; panel tags a and b (described in the note)
+fig3 <- (p_p10 + p_gap) +
+  plot_annotation(tag_levels = "a")
+
+fig3
+```
+
+```{r}
+#| label: fig-figure4
+#| warning: false
+#| message: false
+#| fig-width: !expr mm_to_in(nature_mm[["single"]])
+#| fig-height: !expr mm_to_in(67)
+#| out-width: 72%
+#| fig-cap: "Oral examination uplift by written-performance decile, 2025 and 2026 cohorts"
+#| apa-note: "Differences between oral and written expected grades, on the original 1–10 scale. Deciles are generated within each cohort from each student's median expected written grade across posterior draws; lower deciles correspond to weaker written performance. Lines show the posterior mean of the average uplift in each decile with 80% and 95% CrI"
+
+# Figure 4: oral-stage uplift by written-performance decile, both cohorts.
+# For every student, the model's expected written and oral grade (all random
+# effects); deciles of the expected written grade within each cohort; the
+# uplift averaged within each decile, per posterior draw. Averaged over the
+# deciles, the uplift equals Table 2.
+
+decile_uplift <- function(model, cohort) {
+
+  # Expected grades for every observed grade (rows = draws, columns = grades)
+  epred <- fitted(model, re_formula = NULL, summary = FALSE)
+
+  # Written and oral columns, in the same student order
+  d <- model$data
+  written_rows <- which(d$stage == 0)
+  oral_rows    <- which(d$stage == 1)
+  written_rows <- written_rows[order(d$student_id[written_rows])]
+  oral_rows    <- oral_rows[order(d$student_id[oral_rows])]
+  stopifnot(identical(d$student_id[written_rows], d$student_id[oral_rows]))
+
+  written <- 10 * epred[, written_rows]
+  oral    <- 10 * epred[, oral_rows]
+
+  # Deciles of each student's median expected written grade (within cohort)
+  decile <- ntile(apply(written, 2, median), 10)
+
+  # Uplift averaged within each decile, per draw
+  map(1:10, function(k) {
+    uplift <- rowMeans(oral[, decile == k] - written[, decile == k])
+    tibble(
+      decile = k,
+      cohort = cohort,
+      mean   = mean(uplift),
+      l80    = quantile(uplift, .10),
+      u80    = quantile(uplift, .90),
+      l95    = quantile(uplift, .025),
+      u95    = quantile(uplift, .975)
+    )
+  }) %>%
+    list_rbind()
+}
+
+uplift_by_decile <- bind_rows(
+  decile_uplift(m_2025, "2025"),
+  decile_uplift(m_2026, "2026")
+)
+
+# --- Drawing only from here on: no new quantities -------------------------
+# Size: single column (89 mm), printed at 72% of the text width, i.e. at the
+# same enlargement as Figures 1-3
+
+cohort_col <- c(`2025` = nature_col[["accent"]], `2026` = nature_col[["second"]])
+
+# Cohort names at the right end of each line (decile 10), nudged apart
+fig4_labels <- uplift_by_decile |>
+  filter(decile == 10) |>
+  mutate(y = mean + if_else(cohort == "2025", 0.05, -0.05))
+
+fig4 <- ggplot(uplift_by_decile,
+               aes(x = decile, y = mean, colour = cohort, fill = cohort)) +
+  geom_ribbon(aes(ymin = l95, ymax = u95), alpha = 0.12, colour = NA) +
+  geom_ribbon(aes(ymin = l80, ymax = u80), alpha = 0.22, colour = NA) +
+  geom_line(linewidth = 0.35) +
+  geom_point(shape = 21, size = 1.3, stroke = 0.25, colour = "white",
+             aes(fill = cohort)) +
+  geom_text(data = fig4_labels, aes(x = 10.25, y = y, label = cohort),
+            hjust = 0, fontface = "bold", size = 6.5 / .pt) +
+  scale_colour_manual(values = cohort_col) +
+  scale_fill_manual(values   = cohort_col) +
+  scale_x_continuous(breaks = 1:10) +
+  scale_y_continuous(breaks = seq(0, 2.5, by = 0.5)) +
+
+  # Zoom only (coord, not scale limits), so no data are dropped; clip off
+  # for the cohort names right of decile 10
+  coord_cartesian(xlim = c(0.6, 10.4), ylim = c(0, 2.6), expand = FALSE, clip = "off") +
+  labs(x = "Decile of the expected written grade (1 = lowest)",
+       y = "Uplift (grade points)") +
+  theme_nature() +
+  theme(plot.margin = margin(2, 8, 2, 2, unit = "mm"))
+
+fig4
+
+# For in-text reporting (both cohorts): bottom and top decile
+decile_bottom_2025 <- uplift_by_decile %>% filter(cohort == "2025", decile == 1)
+decile_top_2025    <- uplift_by_decile %>% filter(cohort == "2025", decile == 10)
+decile_bottom_2026 <- uplift_by_decile |> filter(cohort == "2026", decile == 1)
+decile_top_2026    <- uplift_by_decile |> filter(cohort == "2026", decile == 10)
+```
+
+```{r}
+#| label: in.text
+#| warning: false
+#| message: false
+
+# For in text reporting
+
+# Total rows of Table 1, picked by name (not by row number)
+total_2025 <- table1 %>% filter(cohort == "2025", univ == "Total")
+
+w.mean    <- total_2025$Mean_W # Overall written mean
+sd.mean   <- total_2025$SD_W   # Overall sd for the written exam
+
+o.mean    <- total_2025$Mean_O
+sd.o.mean <- total_2025$SD_O
+
+percent.highest <- total_2025$`%10_O`
+
+# Share of oral 10s, 2026 cohort
+total_2026 <- table1 %>% filter(cohort == "2026", univ == "Total")
+percent.highest_2026 <- total_2026$`%10_O`
+
+# Means and SDs at both stages, 2026 cohort
+w.mean_2026    <- total_2026$Mean_W
+sd.mean_2026   <- total_2026$SD_W
+
+o.mean_2026    <- total_2026$Mean_O
+sd.o.mean_2026 <- total_2026$SD_O
+
+# Multilevel Kendall's tau between written and oral grades (RQ3), students
+# with both grades. Each grade is adjusted for its university (residuals of a
+# random-intercept model), then Kendall's tau with its 95% CI.
+
+kendall_within <- function(d) {
+  x <- d |>
+    filter(!is.na(Nota1), !is.na(Nota2)) |>
+    mutate(univ = as.factor(univ))
+  written_adj <- resid(lme4::lmer(Nota1 ~ 1 + (1 | univ), data = x))
+  oral_adj    <- resid(lme4::lmer(Nota2 ~ 1 + (1 | univ), data = x))
+  tau <- cor(written_adj, oral_adj, method = "kendall")
+  ci  <- correlation::cor_to_ci(tau, n = nrow(x), method = "kendall")
+  c(estimate = tau, lower = ci$CI_low, upper = ci$CI_high)
+}
+
+tau_2025 <- kendall_within(df_wide)
+tau_2026 <- kendall_within(df_wide_2026)
+
+# RQ2a: spread between universities, students with both grades,
+# all universities of each cohort (incl. U4 in 2025 and U14 in 2026)
+univ_spread <- df_wide_both |>
+  filter(!is.na(Nota1), !is.na(Nota2)) |>
+  group_by(cohort, univ) |>
+  summarise(gap = mean(Nota2 - Nota1),
+            p10 = 100 * mean(Nota2 >= 10 - 1e-8),
+            .groups = "drop")
+
+# Smallest and largest value of one quantity in one cohort, with the university
+spread_of <- function(q, which_cohort) {
+  x <- univ_spread |> filter(cohort == which_cohort)
+  list(min = min(x[[q]]), min_univ = unname(x$univ[which.min(x[[q]])]),
+       max = max(x[[q]]), max_univ = unname(x$univ[which.max(x[[q]])]))
+}
+
+gap_spread_2025 <- spread_of("gap", "2025")
+gap_spread_2026 <- spread_of("gap", "2026")
+p10_spread_2025 <- spread_of("p10", "2025")
+p10_spread_2026 <- spread_of("p10", "2026")
+
+```
+
+Table \ref{tab:tab-table1} reports the mean grade at each examination stage and the percentage of perfect grades (10s) at the oral stage, for each university and the overall sample in both cohorts (*SD*s, medians and the percentage of 10s at the written stage are given in Tables \ref{tab:tab-tableA1} and \ref{tab:tab-tableA2}), while @fig-figure1 and @fig-figure2 provide graphical summaries of grades by university as well as the distributional properties of the complete dataset. Looking at Table \ref{tab:tab-table1}, the gap between the two examination forms becomes evident. For example, in the 2025 sample, the proctored written examination shows, as expected, a lower mean ($M$ = `r w.mean`, $SD$ = `r sd.mean`) and greater variability than the oral examination format ($M$= `r o.mean`, $SD$ = `r sd.o.mean`), while the 2026 sample shows the same pattern (written: $M$ = `r printnum(w.mean_2026)`, $SD$ = `r printnum(sd.mean_2026)`; oral: $M$ = `r printnum(o.mean_2026)`, $SD$ = `r printnum(sd.o.mean_2026)`). Although top-end inflation was anticipated, the prevalence of perfect 10s is greater than expected: `r percent.highest` of students in 2025 and `r percent.highest_2026` in 2026 recorded the highest possible grade at the oral stage, with notable between-university variation.\
+
+In order to formalise and answer the stated research questions, I fitted the $zoib$ model per cohort, with random slopes for stages (written and oral) by university and random intercepts for students. The joint posterior distribution was generated from four MCMC chains, with 4,000 iterations and 2,000 steps burned-in each, 8,000 draws per model. The chains converged (*potential scale reduction factor*; $\hat{R} \leq 1.01$), displaying good stationarity and good mixing.\
+
+The first $RQ$ concerns the magnitude of the change in grades for the oral examination stage, and whether this effect occurs in the second cohort as well. Averaged over the observed students and universities, the expected uplift in grades when moving from the proctored, written part of the examination to the oral stage was $\Delta$ = `r printnum(uplift_2025["estimate"])` grade points (95% CrI \[`r printnum(uplift_2025["lower"])`, `r printnum(uplift_2025["upper"])`\]) on the 1–10 scale in 2025 and $\Delta$ = `r printnum(uplift_2026["estimate"])` (95% CrI \[`r printnum(uplift_2026["lower"])`, `r printnum(uplift_2026["upper"])`\]) in 2026. Table \ref{tab:tab-table2} shows the posterior estimates of grades and oral-stage uplift on the response scale for both cohorts, with their credible intervals. This effect is driven by two components: a strong increase in the probability of getting a perfect grade, from `r printnum(p10_written_2025["estimate"], digits = 1)`% at the written stage to `r printnum(p10_oral_2025["estimate"], digits = 1)`% at the oral stage (2026: `r printnum(p10_written_2026["estimate"], digits = 1)`% and `r printnum(p10_oral_2026["estimate"], digits = 1)`%), but not alone. Among the grades that are below the perfect 10, the mean was `r printnum(below10_written_2025["estimate"])` at the written stage and `r printnum(below10_oral_2025["estimate"])` at the oral stage (2026: `r printnum(below10_written_2026["estimate"])` and `r printnum(below10_oral_2026["estimate"])`). Thus, the uplift is not specific to perfect scores only as grades below 10 were also higher at the oral stage. The effect was observed also in the 2026 cohort, although the change was smaller, by `r printnum(-uplift_change["estimate"])` grade points (95% CrI \[`r printnum(-uplift_change["upper"])`, `r printnum(-uplift_change["lower"])`\]). Of note, this difference is explained by changes in the proctored stage, where the expected grade rose from `r printnum(grade_written_2025["estimate"])` to `r printnum(grade_written_2026["estimate"])`, whereas the expected oral grade stayed practically the same across the two years (`r printnum(grade_oral_2025["estimate"])` and `r printnum(grade_oral_2026["estimate"])`). Alternatively, calculated as the averaged standardized mean difference for repeated measures, the effect size was large in both cohorts: $d_{av}$ = `r printnum(cdav$d_av)` (95% CI \[`r printnum(cdav$CI_low)`, `r printnum(cdav$CI_high)`\]) in 2025 and $d_{av}$ = `r printnum(cdav_2026$d_av)` (95% CI \[`r printnum(cdav_2026$CI_low)`, `r printnum(cdav_2026$CI_high)`\]) in 2026.\
+
+For the second $RQ$, which asks whether this effect is university-specific and how much variation is there between universities ($RQ2a$), @fig-figure1 shows that the oral examination stage raised grades at every university in both cohorts, however with visible differences in how universities award the maximum grade. For example, the average gap between a candidate's oral and written grade ranged from `r printnum(gap_spread_2025$min)` to `r printnum(gap_spread_2025$max)` grade points in 2025 and from `r printnum(gap_spread_2026$min)` to `r printnum(gap_spread_2026$max)` in 2026, whereas the share of perfect 10s at the oral stage ranged from `r printnum(p10_spread_2025$min, digits = 0)`% to `r printnum(p10_spread_2025$max, digits = 0)`% of candidates in 2025 and from `r printnum(p10_spread_2026$min, digits = 0)`% to `r printnum(p10_spread_2026$max, digits = 0)`% in 2026 (Table \ref{tab:tab-table1}). Furthermore, the two $zoib$ models show the same picture, with most of the between-university variance attributed to the probability of a perfect grade (Table \ref{tab:tab-tableA3}). Thus, the oral stage uplift in grades can be observed at every Romanian university in the sample, with the main difference being the effect size itself and perhaps more importantly, in how often the oral examination generated a perfect grade.\
+
+As for the stability of these differences ($RQ2b$), @fig-figure3 shows the comparisons for the 12 universities for which data were available in both years. For each university and cohort, I computed the percentage of perfect 10s at the oral stage as well as the difference between oral and written grades. The results for a set of Bayesian robust correlations [using a bivariate Student-*t* likelihood, see @kurz2019] show that universities largely follow the same grading pattern across the two observed years. For example, the percentage of perfect 10s at the oral stage for 2025 and 2026 showed a strong correlation (robust *r* = `r printnum(r_p10[1], gt1 = FALSE)`, 95% CrI \[`r printnum(r_p10[2], gt1 = FALSE)`, `r printnum(r_p10[3], gt1 = FALSE)`\]). Moreover, the difference between oral–written examinations was also related across the two years, albeit with a larger uncertainty (robust *r* = `r printnum(r_gap[1], gt1 = FALSE)`, 95% CrI \[`r printnum(r_gap[2], gt1 = FALSE)`, `r printnum(r_gap[3], gt1 = FALSE)`\]). Thus, universities seem to exhibit their own specific grading pattern, although its exact level varied considerably at some of them.\
+
+Finally, for the third $RQ$, to assess whether the oral examination alters candidate rankings across the written performance distribution, I used each cohort's fitted $zoib$ model to extract 8,000 posterior draws of each student’s expected grade at both examination stages, conditional on the observed data and including all varying effects. For every draw, I paired the expected written and oral grades for the same student, formed baseline deciles within each cohort based on each student’s median expected written grade across draws, and summarised the oral–written uplift within each performance decile.\
+
+The results, as shown in @fig-figure4, reveal that the pattern is monotonic and compensatory in both cohorts: the uplift is largest for students with low baseline written performance and declines toward the ceiling, from `r printnum(decile_bottom_2025$mean)` points in the bottom written decile to `r printnum(decile_top_2025$mean)` points in the top decile in 2025, and from `r printnum(decile_bottom_2026$mean)` to `r printnum(decile_top_2026$mean)` points in 2026. Because the final award is a 50/50 average of written and oral components, the oral stage compresses distinctions among high performers while substantially raising outcomes for lower-scoring students on the proctored written examination. This profile is consistent with a mixture of ceiling effects and leniency bias and consonant with the multilevel Kendall’s $\tau$ correlation, adjusting for university clustering, which indicates a modest within-university association between written and oral examination rankings ($\tau$ = `r printnum(tau_2025["estimate"], gt1 = FALSE)`, 95% CI \[`r printnum(tau_2025["lower"], gt1 = FALSE)`, `r printnum(tau_2025["upper"], gt1 = FALSE)`\], in 2025 and $\tau$ = `r printnum(tau_2026["estimate"], gt1 = FALSE)`, 95% CI \[`r printnum(tau_2026["lower"], gt1 = FALSE)`, `r printnum(tau_2026["upper"], gt1 = FALSE)`\], in 2026).\
+
+Together, these results provide converging evidence of limited rank-order agreement between the two formats as in both cohorts, the oral examination component in Romania acts as a *de facto* equalizer that compresses the final grade distribution and reorders students within universities.
+
+# Discussion
+
+The main purpose of this study was to analyse and estimate the magnitude of the expected uplift and associated final grade increases in the Romanian Bachelor’s degree in Psychology stemming from the system-wide implementation of a largely unstructured oral examination format, and whether it is university-specific and recurs across cohorts. Although a mean increase was anticipated given the well-documented psychometric limitations of this examination format, the magnitude of the effect, the substantial prevalence of perfect grades, and its system-wide nature were unexpected. With $d_{av}$ = `r printnum(cdav$d_av)` for 2025 and $d_{av}$ = `r printnum(cdav_2026$d_av)` for 2026, this represents an unusually large effect size for the educational or psychometric literature. These results align with the occasionally reported grading differences between the two examination formats [e.g., @huxham2012], albeit at a much larger scale. As such, it is clear that no single mechanism fully explains the generation process for the observed data. In the following, potential causes are discussed, followed by a discussion of consequences and potential solutions.\
+
+## Potential Causes
+
+The effects reported in this study are likely driven by a combination of format-related flaws and systemic or local, organisational factors specific to the Romanian higher education context. First, the use of an examination format that lacks fixed prompts, analytic rubrics, calibration for a high-stakes, nationwide performance appraisal introduces considerable potential for bias. For example, as literature on performance evaluations shows, the purpose of rating matters: when ratings are tied to administrative outcomes such as certification, or degree awarding, they tend to be inflated (on average by about one-third of a standard deviation) compared to ratings collected for developmental purposes (i.e., feedback and improvement), common during the regular study years [@jawahar1997]. In this context, the Bachelor’s thesis defence functions as a high-stakes evaluation that determines graduation with implications for future career paths, which may amplify leniency tendencies. This behaviour is consistent with the results reported here that show a substantial upward shift in grades at the oral stage, particularly when written-examination grades are lower and especially for the lower-scoring students, suggesting a strong compensatory mechanism <!-- i dont like pattern, it sounds non-causal, while i suspect that the oral is there to give a chance to push the grades upwards, again, Beer.--> rather than random bias.\
+
+Second, several organisational and systemic constraints likely interact with the examination format, enabling other forms of bias. For example, time-related resources play an important role. Examination committees often face a large number of candidates within compressed schedules, usually within one or two days. This makes it difficult to maintain consistency or deliberation across cases due to logistical constraints. Under time pressure, teaching staff may enact more lenient grading practices to expedite proceedings and ensure constant throughput, thereby avoiding organisational friction.\
+
+Third, the broader economic and policy incentives embedded in the Romanian higher education system may further encourage lenient approaches to grading. University funding in Romania is partly linked to student admission and completion rates, creating institutional pressure to ensure high pass rates and favourable outcomes. While never explicit, this incentive structure is consistent with the broader student-as-consumer logic observed in other higher-education systems [see @bunce2016; @brooks2021], where between-university competition for enrollments has been associated with long-term upward shifts in grades [e.g., @jewell2013].\
+
+Fourth, as a more granular explanation of the recurring grading patterns (i.e., the share of perfect grades and the size of the uplift at each university), the results are also consistent with research on local grading standards showing that shared criteria do not translate into shared standards, as these are formed locally [@bloxham2016], and that university-specific grading differences persist over time [@mullerbenedict2011]. Intra-individual factors, such as student maturation or motivational gains at the end of the degree cycle, could provide further explanatory power. However, students would have to differ substantially between universities to produce such large differences in shares of perfect grades.
+
+## Consequences
+
+The possible consequences of the population-wide implementation of assessment tools with poor psychometric properties are diverse and range from the individual level to more far-reaching implications for the higher education system.\
+
+At the individual level, student perceptions of fairness and equity are likely to be impacted first. Model-based predictions for $RQ3$ show that, due to the inflationary behaviour of the oral examination stage, the final grades and, implicitly, students' final rankings are reshuffled in a meaningful way, disproportionately benefiting lower-scoring candidates, functioning as an equalizer rather than demonstrating discriminatory power. Distorted reflections of student effort and achievement due to compromised assessment standards have long been linked to perceptions of unfairness via equity-based distributive justice evaluations [@rasooli2019]. Furthermore, reshuffled examination rankings disrupt meaningful horizontal social comparisons, a fundamental psychological mechanism used to gain accurate self-evaluations that impact self-esteem maintenance and motivation.\
+
+At the system level, the data from two national cohorts allow a first judgement of the second stage of the Romanian evaluation system by its outcomes. In heuristic terms, "the purpose of a system is what it does", a cybernetic dictum according to which a system is best understood through what it observably produces, rather than through the good intentions attributed to it [@beer2002, p. 217]. From a formal and stated standpoint, certifying knowledge is one of the core missions of Romanian higher education. Seen through this lens, however, in two consecutive national cohorts, the oral stage awarded the highest grade to about half of all candidates with the consequence of compressing the differences between them, and did so to an extent that depended largely on the university. In the context of such a large population-wide upward shift in grades at the oral examination stage, the nearly year-long thesis effort intended to signal student capabilities is diluted, weakening its function as a valid indicator of achievement, and underscoring its role as a traditional, symbolic procedural step that is somewhat detached from its intended measurement purpose, for which substantial organisational and personal resources are allocated each year.\
+
+The unusually high effect size of the oral examination on the resulting evaluation and the consequent compression of the final grades also have implications for the comparability of final grades, both within and beyond the national context. First, within Romania, the share of perfect oral grades ranged from 15% to 100% depending on the university, so that, with the oral stage weighted at 50%, candidates with similar written results can graduate with markedly different final grades depending on where they studied. Second, at the international level, lack of differentiation in Romanian final results threatens grade comparability across systems. External evaluators (e.g., admissions committees at various Master's programmes, employers, researchers interested in the predictive utility of European Bachelor degrees) may misinterpret elevated means as evidence of high performance, without being able to discriminate between how much the final grade reflects student performance and how much it reflects factors specific to the awarding university.
+
+## Policy Implications
+
+The first results from the newly implemented changes suggest that the current format falls short of its evaluative purpose and requires policy revision. A pragmatic first step is to limit the oral component’s contribution to the final grade to approximately 10–15%, aligning with common European practice and thereby reducing its upward pressure on final grades while preserving any formative benefits of a *viva-voce*. The remaining weight would not have to be passed on to the written examination alone, as the final grade could be computed as a credit-weighted average of all graded modules across the years of study, with the written examination and the thesis retaining their fixed share of their own.\
+
+An alternative is thesis grading by the coordinator using a criterion-referenced rubric, as implemented in several European countries, supplemented by a second marker where feasible. This model increases validity by leveraging the coordinator’s repeated observations of the candidate’s work over the time-span of the project. Moreover, it is resource-efficient because it removes the need for a one- or two-day, cohort-wide oral examination session involving multiple organisational dependencies.\
+
+Should the current system retain an oral defence stage, greater criterion-structure needs to be introduced. For example, one such competency-based interview protocol would include for every student the same pre-validated set of behavioural or situational questions linked to explicit criteria (e.g., research design, theoretical aspects of the thesis). However, although desirable from a measurement perspective, fully structuring the interview increases complexity and time requirements and may therefore be challenging to implement at universities with very large cohorts due to time and staffing demands.\
+
+Finally, at the governance level, a single, centrally mandated format overlooks local constraints, that suppresses the quality of performance assessment. Granting universities greater academic autonomy to select among validated assessment procedures would enable smaller programmes to implement structured oral examination formats where feasible, while allowing larger programmes to adopt alternative assessment practices better suited to scale and context.
+
+## Limitations and Future Research
+
+As with any study, there are limitations. First, the study draws on a single academic discipline and two consecutive graduating cohorts. As such, the observed uplift may reflect within-discipline specific dynamics such as shared grading cultures rather than a universal characteristic of oral examinations. While the models control for organisational-level grading variation, replications in other fields are required in order to provide evidence for generalisability.\
+
+Second, the $zoib$ models compare two assessment stages within the same examination cycle. As such, no candidates have multiple observations (i.e., grades) for the oral examination making unreliability difficult to estimate directly. The high grades on the thesis defence could thus be generated either by an unreliable procedure or by an examination of different competencies (e.g., applied problem-solving, interpersonal competence). However, the latter is an unlikely explanation as it would require these competencies to be present at the highest level in about half of all Romanian psychology graduates from 2025 and 2026, and in between 15% and 100% of graduates depending on the university, with the uplift occurring at every university. The data reported in this paper are consistent with the low inter-rater reliability reported for unstructured interviews in work and organisational psychology [@conway1995; @huffcutt2013] making unreliability the more plausible of the two explanations.
+
+Last, this paper reports on the stability of the grading patterns based on two consecutive cohorts and on the 12 universities present in both. As such, future research should follow further cohorts to establish whether these patterns are a lasting characteristic of the universities. As another potential research avenue, future studies could look into how examination committees reach their grades, into the students' perceptions of fairness, and into the distribution of final degree grades in other Bologna systems, to place the Romanian pattern in the European context and inform future policy-making.
+
+\newpage
+
+# References
+
+<!-- References will auto-populate in the refs div below -->
+
+::: {#refs}
+:::
+
+# Supplementary Tables {#apx-a}
+
+```{r}
+#| label: tab-tableA1
+#| echo: false
+#| results: asis
+#| warning: false
+#| message: false
+
+# Full descriptive statistics for the 2025 cohort.
+# table1_2025 is computed in the tab-table1 chunk.
+
+# Column names: the Written/Oral spanners render only in PDF, so Word and HTML
+# get the stage in the column names instead
+table1_names <- if (knitr::is_latex_output()) {
+  c("University", "N",
+    "M", "SD", "Median", "%10",
+    "M", "SD", "Median", "%10")
+} else {
+  c("University", "N",
+    "Written M", "Written SD", "Written Median", "Written %10",
+    "Oral M", "Oral SD", "Oral Median", "Oral %10")
+}
+
+# Render table:
+apa_table(
+  setNames(table1_2025, table1_names),
+  caption = "Descriptive grade statistics by university and examination stage, 2025 cohort",
+  placement = NULL,  # apa7 prints [tbp] as text for tables in the appendix
+  note    = "Grades are on the original 1–10 scale.  N = number of candidates per university. M = mean; SD = standard deviation; %10 = percentage of perfect 10s. Universities are sorted in a descending manner based on mean grades for the oral examination.",
+  col_spanners = list(Written = c(3,6), Oral = c(7,10)),
+  midrules = nrow(table1_2025) - 1,  # Optional: add horizontal line above Total
+  digits = c(0, 0, 2, 2, 2, 0, 2, 2, 2, 0), # N without decimals
+  align = c("l", "c", "c", "c", "c", "c", "c", "c", "c", "c")
+)
+```
+
+```{r}
+#| label: tab-tableA2
+#| echo: false
+#| results: asis
+#| warning: false
+#| message: false
+
+# Full descriptive statistics for the 2026 cohort.
+# table1_2026 is computed in the tab-table1 chunk.
+
+# Render table:
+apa_table(
+  setNames(table1_2026, table1_names),
+  caption = "Descriptive grade statistics by university and examination stage, 2026 cohort",
+  placement = NULL,  # apa7 prints [tbp] as text for tables in the appendix
+  note    = "Grades are on the original 1–10 scale.  N = number of candidates per university. M = mean; SD = standard deviation; %10 = percentage of perfect 10s. University codes are the same as in the 2025 cohort; U14 took part in 2026 only. Universities are sorted in a descending manner based on mean grades for the oral examination.",
+  col_spanners = list(Written = c(3,6), Oral = c(7,10)),
+  midrules = nrow(table1_2026) - 1,  # Optional: add horizontal line above Total
+  digits = c(0, 0, 2, 2, 2, 0, 2, 2, 2, 0), # N without decimals
+  align = c("l", "c", "c", "c", "c", "c", "c", "c", "c", "c")
+)
+```
+
+```{r}
+#| label: tab-tableA3
+#| echo: false
+#| results: asis
+#| warning: false
+#| message: false
+
+# Table A3: link-scale coefficients of the corrected zoib models (m_2025,
+# m_2026), both cohorts side by side, with Rhat and bulk ESS.
+
+# Row order and labels: (group, term) as named by broom.mixed::tidy()
+tableA3_rows <- tribble(
+  ~group,       ~term,                              ~label,
+  NA,           "(Intercept)",                      "Intercept",
+  NA,           "stage1",                           "Stage (Oral vs. Written)",
+  NA,           "zoi_(Intercept)",                  "Intercept",
+  NA,           "zoi_stage1",                       "Stage (Oral vs. Written)",
+  NA,           "phi_(Intercept)",                  "Intercept",
+  NA,           "phi_stage1",                       "Stage (Oral vs. Written)",
+  "student_id", "sd__(Intercept)",                  "SD student intercept (μ)",
+  "univ",       "sd__(Intercept)",                  "SD university intercept (μ)",
+  "univ",       "sd__stage1",                       "SD university stage slope (μ)",
+  "univ",       "cor__(Intercept).stage1",          "Correlation intercept–slope (μ)",
+  "student_id", "sd__zoi_(Intercept)",              "SD student intercept (zoi)",
+  "univ",       "sd__zoi_(Intercept)",              "SD university intercept (zoi)",
+  "univ",       "sd__zoi_stage1",                   "SD university stage slope (zoi)",
+  "univ",       "cor__zoi_(Intercept).zoi_stage1",  "Correlation intercept–slope (zoi)"
+) %>%
+  mutate(row = row_number())
+
+coefficients_cohort <- function(model, cohort) {
+  model %>%
+    tidy(effects = c("fixed", "ran_pars"), rhat = TRUE, ess = TRUE) %>%
+    right_join(tableA3_rows, by = c("group", "term")) %>%
+    transmute(
+      row,
+      label,
+      cohort,
+      cell = gsub("-", "−", sprintf("%.2f [%.2f, %.2f]", estimate, conf.low, conf.high), fixed = TRUE),
+      ess  = format(round(ess), big.mark = ",")
+    )
+}
+
+tableA3 <- bind_rows(
+  coefficients_cohort(m_2025, "2025"),
+  coefficients_cohort(m_2026, "2026")
+) %>%
+  pivot_wider(names_from = cohort, values_from = c(cell, ess)) %>%
+  arrange(row) %>%
+  select(label, cell_2025, ess_2025, cell_2026, ess_2026)
+
+# Column names: the 2025/2026 spanners render only in PDF, so Word and HTML
+# get the year in the column names instead
+tableA3_names <- if (knitr::is_latex_output()) {
+  c(" ", "Estimate [95% CrI]", "ESS", "Estimate [95% CrI]", "ESS")
+} else {
+  c(" ", "2025 Estimate [95% CrI]", "2025 ESS", "2026 Estimate [95% CrI]", "2026 ESS")
+}
+
+# Render table:
+apa_table(
+  setNames(tableA3, tableA3_names),
+  caption   = "Coefficients of the zoib Models, 2025 and 2026 Cohorts",
+  placement = NULL,     # apa7 prints [tbp] as text for tables in the appendix
+  font_size = "small",  # one step smaller, the table is close to the page width
+  stub_indents = list(
+    "Beta submodel (μ, logit link)"                 = 1:2,
+    "Zero-one inflation submodel (zoi, logit link)" = 3:4,
+    "Precision (φ, log link)"                       = 5:6,
+    "Group-level effects, beta submodel"            = 7:10,
+    "Group-level effects, zero-one inflation"       = 11:14
+  ),
+  col_spanners = list(`2025` = c(2, 3), `2026` = c(4, 5)),
+  note = "Posterior means with 95% CrI. Fixed effects, standard deviations and correlations are on the link scale. coi (the probability that a boundary grade is 10 rather than 0) is fixed at 1. ESS = effective sample size. Convergence: see the note to Table 2.",
+  align = c("l", "c", "c", "c", "c")
+)
+```

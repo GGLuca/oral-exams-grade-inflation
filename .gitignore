@@ -1,0 +1,25 @@
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# macOS
+.DS_Store
+
+# Quarto render by-products
+.quarto/
+*_files/
+manuscript.pdf
+manuscript.docx
+manuscript.html
+manuscript.typ
+*.fff
+*.ttt
+Rplots.pdf
+
+# Fitted models (large; refit with the scripts in R/)
+models/
+
+# Output of R/fig_stability_bayes.R
+results/
