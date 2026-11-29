@@ -2,7 +2,7 @@
 
 Data and code for the preprint
 
-> Gunnesch-Luca, G. (2026). *The purpose of a system is what it does: Grade inflation through high-stakes oral examinations in two national cohorts of Romanian psychology graduates.* PsyArXiv.
+> Gunnesch-Luca, G. (2026). *The purpose of a system is what it does: Grade inflation through high-stakes oral examinations in two national cohorts of Romanian psychology graduates.* PsyArXiv. <https://doi.org/10.31234/osf.io/u9y3a_v1>
 
 The paper compares the written-examination and oral-defence grades of the same candidates in the Romanian psychology Bachelor's final examination, for two national cohorts (2025 and 2026), with Bayesian multilevel zero–one-inflated beta models.
 
